@@ -3,14 +3,6 @@
 <defs>
 <linearGradient id="sky" x1="134" y1="6.28125" x2="134" y2="293.125" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#0033FF"/></linearGradient>
 <linearGradient id="lime" x1="132.69" y1="60" x2="132.69" y2="207" gradientUnits="userSpaceOnUse"><stop stop-color="#D5FF00"/><stop offset="1" stop-color="#F6FF00"/></linearGradient>
-<filter id="grain" x="0" y="0" width="268" height="268" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="10 10" stitchTiles="stitch" numOctaves="3" seed="1941" result="noise"/>
-<feColorMatrix in="noise" type="luminanceToAlpha" result="a"/>
-<feComponentTransfer in="a" result="n1"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
-<feComposite operator="in" in2="SourceGraphic" in="n1" result="n1c"/>
-<feFlood flood-color="#000" flood-opacity=".25"/><feComposite operator="in" in2="n1c" result="c1"/>
-<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="c1"/></feMerge>
-</filter>
 <filter id="inner" x="38" y="60" width="192" height="147" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hard"/>
 <feGaussianBlur stdDeviation="1.2"/><feComposite in2="hard" operator="arithmetic" k2="-1" k3="1"/>
@@ -18,6 +10,6 @@
 <feBlend mode="normal" in2="SourceGraphic"/>
 </filter>
 </defs>
-<rect width="268" height="268" fill="url(#sky)" filter="url(#grain)"/>
+<rect width="268" height="268" fill="url(#sky)"/>
 <g><g fill="url(#lime)" filter="url(#inner)"><path d="M38 60H75.8758V157.21H38V60Z"/><path d="M75.8758 157.21H113.752V207H75.8758V157.21Z"/><path d="M113.752 60H151.627V157.21H113.752V60Z"/><path d="M151.627 157.21H189.503V207H151.627V157.21Z"/><path d="M189.503 60H227.379V157.21H189.503V60Z"/><path d="M38 157.21H75.8758C75.8758 157.21 75.8758 186.847 75.8758 172.028C75.8758 157.21 52.7952 157.21 38 157.21Z"/><path d="M113.752 142.391V157.21C113.752 157.21 84.1612 157.21 98.9564 157.21C113.752 157.21 113.752 157.21 113.752 142.391Z"/><path d="M90.6711 157.21H75.8758C75.8758 157.21 75.8758 127.573 75.8758 142.391C75.8758 157.21 75.8758 157.21 90.6711 157.21Z"/><path d="M113.752 172.028V157.21C113.752 157.21 143.342 157.21 128.547 157.21C113.752 157.21 113.752 157.21 113.752 172.028Z"/><path d="M136.832 157.21H151.627C151.627 157.21 151.627 186.847 151.627 172.028C151.627 157.21 151.627 157.21 136.832 157.21Z"/><path d="M166.423 157.21H151.627C151.627 157.21 151.627 127.573 151.627 142.391C151.627 157.21 151.627 157.21 166.423 157.21Z"/><path d="M189.503 142.391V157.21C189.503 157.21 159.913 157.21 174.708 157.21C189.503 157.21 189.503 157.21 189.503 142.391Z"/><path d="M189.503 172.028V157.21C189.503 157.21 242.174 157.21 227.379 157.21C212.584 157.21 189.503 157.21 189.503 172.028Z"/></g></g>
 </svg>
