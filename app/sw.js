@@ -7,8 +7,8 @@ self.addEventListener('push', (e) => {
   try { n = e.data ? e.data.json() : {}; } catch { n = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(n.title || 'Watchlist au ciné', {
     body: n.body || '',
-    icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    icon: 'icon-192.png?v=3',
+    badge: 'icon-192.png?v=3',
     data: { url: n.url || './' },
   }));
 });
