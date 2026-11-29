@@ -1,6 +1,6 @@
 {
   "name": "Watchlist au ciné",
-  "short_name": "Ciné",
+  "short_name": "Watchlist",
   "description": "Les films de ma watchlist Letterboxd à l'affiche à Paris (cinémas carte UGC)",
   "start_url": "./",
   "scope": "./",
