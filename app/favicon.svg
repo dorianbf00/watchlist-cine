@@ -4,9 +4,9 @@
 <linearGradient id="sky" x1="134" y1="6.28125" x2="134" y2="293.125" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#0033FF"/></linearGradient>
 <linearGradient id="lime" x1="132.69" y1="60" x2="132.69" y2="207" gradientUnits="userSpaceOnUse"><stop stop-color="#D5FF00"/><stop offset="1" stop-color="#F6FF00"/></linearGradient>
 <filter id="grain" x="0" y="0" width="268" height="268" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="5 5" stitchTiles="stitch" numOctaves="3" seed="1941" result="noise"/>
+<feTurbulence type="fractalNoise" baseFrequency="10 10" stitchTiles="stitch" numOctaves="3" seed="1941" result="noise"/>
 <feColorMatrix in="noise" type="luminanceToAlpha" result="a"/>
-<feComponentTransfer in="a" result="n1"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
+<feComponentTransfer in="a" result="n1"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
 <feComposite operator="in" in2="SourceGraphic" in="n1" result="n1c"/>
 <feFlood flood-color="#000" flood-opacity=".25"/><feComposite operator="in" in2="n1c" result="c1"/>
 <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="c1"/></feMerge>
