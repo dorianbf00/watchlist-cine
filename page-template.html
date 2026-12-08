@@ -423,7 +423,7 @@ html.sheet-open .fsheet { transform: translateY(var(--drag, 0px)); visibility: v
   </div></div>
   <div class="wl-install" id="wl-install" hidden role="dialog" aria-labelledby="wl-ititle">
     <div class="wl-ibox">
-      <p class="wl-ititle display" id="wl-ititle">Ajoute Ciné<br>à ton écran d’accueil</p>
+      <p class="wl-ititle display" id="wl-ititle">Ajoute Watchlist<br>à ton écran d’accueil</p>
       <ol class="wl-steps" id="wl-steps"></ol>
       <button class="go" id="wl-inst-go" type="button" hidden>Installer l’appli</button>
       <button class="later" id="wl-later" type="button">Plus tard</button>
@@ -1046,8 +1046,8 @@ function showInstall() {
     app: '<img src="icon-180.png?v=3" alt="">',
   };
   const steps = isIOS
-    ? [[ico.share, '<b>Partager</b>'], [ico.add, '<b>Sur l’écran d’accueil</b>'], [ico.app, 'Ouvre <b>Ciné</b>']]
-    : [[ico.dots, 'Menu <b>⋮</b>'], [ico.phone, '<b>Ajouter à l’écran d’accueil</b>'], [ico.app, 'Ouvre <b>Ciné</b>']];
+    ? [[ico.share, '<b>Partager</b>'], [ico.add, '<b>Sur l’écran d’accueil</b>'], [ico.app, 'Ouvre <b>Watchlist</b>']]
+    : [[ico.dots, 'Menu <b>⋮</b>'], [ico.phone, '<b>Ajouter à l’écran d’accueil</b>'], [ico.app, 'Ouvre <b>Watchlist</b>']];
   $('#wl-steps').innerHTML = steps.map(([i, t]) => `<li><span class="wl-ico">${i}</span><span>${t}</span></li>`).join('');
   $('#wl-install').hidden = false;
 }
@@ -1058,7 +1058,7 @@ $('#wl-inst-go').addEventListener('click', async () => {
   installEvt.prompt();
   const { outcome } = await installEvt.userChoice.catch(() => ({}));
   installEvt = null; $('#wl-inst-go').hidden = true;
-  if (outcome === 'accepted') $('#wl-steps').innerHTML = '<li><span>C’est installé : ouvre <b>Ciné</b> depuis ton écran d’accueil</span></li>';
+  if (outcome === 'accepted') $('#wl-steps').innerHTML = '<li><span>C’est installé : ouvre <b>Watchlist</b> depuis ton écran d’accueil</span></li>';
 });
 if (!CHOSEN) {
   showWelcome();
