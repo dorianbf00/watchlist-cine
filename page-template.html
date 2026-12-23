@@ -98,6 +98,29 @@ html.ptr-wait .ptr-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .chip { flex: none; border: 1px solid var(--line); background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--gray); }
 .chip[aria-pressed="true"] { background: var(--lime-grad); color: #030303; border-color: var(--lime-1); }
 
+/* Plage horaire : panneau sous les filtres, réglette à deux poignées + raccourcis */
+.hours { padding: 2px 0 12px; }
+.hours[hidden] { display: none; }
+.hr-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 24px; }
+.hr-label { font-size: 13px; font-weight: 600; text-transform: uppercase; }
+.hr-reset { background: none; border: 0; padding: 4px 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--gray); text-decoration: underline; text-underline-offset: 2px; }
+.hr-reset[hidden] { display: none; }
+.hr-slider { position: relative; height: 40px; touch-action: pan-y; --a: 0%; --b: 100%; }
+/* Le rail s'arrête au centre des poignées (28 px) pour que la partie colorée tombe juste */
+.hr-rail { position: absolute; left: 14px; right: 14px; top: 18px; height: 4px; background: var(--hair); }
+.hr-rail i { position: absolute; top: 0; bottom: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--blue); }
+.hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; }
+.hr-slider input::-webkit-slider-runnable-track { background: none; }
+.hr-slider input::-moz-range-track { background: none; }
+.hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; box-shadow: 0 2px 6px #0003; cursor: grab; }
+.hr-slider input::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; box-shadow: 0 2px 6px #0003; cursor: grab; }
+.hr-slider input:focus-visible { outline: none; }
+.hr-slider input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--blue-pale), 0 0 0 2px var(--elec-text); }
+.hr-slider input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--blue-pale), 0 0 0 2px var(--elec-text); }
+.hr-presets { display: flex; gap: 8px; margin-top: 4px; }
+.hr-presets .chip { flex: 1; padding: 6px 4px; }
+@media (min-width: 860px) { .hours { max-width: 460px; } }
+
 /* En-têtes de colonnes comme le calendrier du site */
 .cols { display: none; }
 @media (min-width: 860px) {
@@ -443,11 +466,24 @@ html.sheet-open .fsheet { transform: translateY(var(--drag, 0px)); visibility: v
     <nav class="days" id="days" role="tablist" aria-label="Jour"></nav>
     <div class="filters" id="filters" aria-label="Filtres">
       <button class="chip chip-toggle" id="others-toggle" aria-pressed="true"><span class="sw" aria-hidden="true"></span>Hors watchlist</button>
+      <button class="chip" id="hours-toggle" aria-pressed="false" aria-expanded="false" aria-controls="hours">Horaires</button>
       <span class="sep"></span>
       <button class="chip" data-bank="all" aria-pressed="true">Partout</button>
       <button class="chip" data-bank="rg" aria-pressed="false">Rive gauche</button>
       <button class="chip" data-bank="rd" aria-pressed="false">Rive droite</button>
       <button class="chip" id="classics" aria-pressed="false">Ressorties seulement</button>
+    </div>
+    <div class="hours" id="hours" role="group" aria-label="Plage horaire" hidden>
+      <div class="hr-top"><span class="hr-label" id="hr-label"></span><button class="hr-reset" id="hr-reset" hidden>Effacer</button></div>
+      <div class="hr-slider" id="hr-slider"><span class="hr-rail"><i></i></span>
+        <input type="range" id="hr-from" min="8" max="24" step="0.5" value="8" aria-label="Début au plus tôt">
+        <input type="range" id="hr-to" min="8" max="24" step="0.5" value="24" aria-label="Début au plus tard">
+      </div>
+      <div class="hr-presets">
+        <button class="chip" data-hours="8-12" aria-pressed="false">Matin</button>
+        <button class="chip" data-hours="12-18" aria-pressed="false">Après-midi</button>
+        <button class="chip" data-hours="18-24" aria-pressed="false">Soir</button>
+      </div>
     </div>
   </div>
 </div>
@@ -541,6 +577,25 @@ if (ME) {
 
 const state = { day: null, bank: 'all', classics: false, showOthers: true };
 try { state.showOthers = localStorage.getItem('showOthers') !== '0'; } catch {}
+// Plage horaire (heure de début des séances). Aux deux bouts de la réglette, pas de limite :
+// 8h = "dès l'ouverture", minuit = "jusqu'à la dernière". Gardée le temps de la session, comme le jour choisi.
+const H_MIN = 8, H_MAX = 24, H_GAP = 1;
+state.from = H_MIN; state.to = H_MAX;
+try {
+  const [a, b] = (sessionStorage.getItem('hours') || '').split('-').map(Number);
+  if (a >= H_MIN && b <= H_MAX && b - a >= H_GAP) { state.from = a; state.to = b; }
+} catch {}
+const hoursOn = () => state.from > H_MIN || state.to < H_MAX;
+function inHours(t) {
+  const h = t < 5 ? t + 24 : t;   // séance après minuit = fin de soirée
+  return (state.from === H_MIN || h >= state.from) && (state.to === H_MAX || h <= state.to);
+}
+// Séance réduite aux horaires de la plage, encore à venir (ics / book suivent la même numérotation que times)
+function cutHours(s) {
+  const keep = s.times.map((t, k) => k).filter((k) => inHours(s.times[k]) && !isPast(s.date, s.times[k]));
+  const pick = (a) => a && keep.map((k) => a[k]);
+  return { ...s, times: pick(s.times), ics: pick(s.ics), book: pick(s.book) };
+}
 const films = DATA.films || [];
 films.forEach((f) => { f.total = f.seances.reduce((n, s) => n + s.times.length, 0); });
 
@@ -551,6 +606,7 @@ others.forEach((f) => { f.total = f.seances.reduce((n, s) => n + s.times.length,
 
 function filmsFor(iso, src = films) {
   return src.map((f) => ({ f, seances: f.seances.filter((s) => s.date === iso && (state.bank === 'all' || s.bank === state.bank)) }))
+    .map((x) => (hoursOn() ? { ...x, seances: x.seances.map(cutHours).filter((s) => s.times.length) } : x))
     .filter(({ f, seances }) => seances.length && (!state.classics || (f.year && f.year <= thisYear - 2)))
     .map((x) => { const up = x.seances.flatMap((s) => s.times.filter((t) => !isPast(iso, t))); x.next = up.length ? Math.min(...up) : 99; return x; })
     .sort((a, b) => a.next - b.next);
@@ -585,7 +641,7 @@ let othersShown = [];
 function renderList() {
   const list = filmsFor(state.day);
   $('#list').innerHTML = list.length ? list.map(card).join('')
-    : `<div class="empty"><b>Relâche</b>Aucun film de ta watchlist ce jour-là${state.bank !== 'all' || state.classics ? ' avec ces filtres' : ''}.</div>`;
+    : `<div class="empty"><b>Relâche</b>Aucun film de ta watchlist ce jour-là${state.bank !== 'all' || state.classics || hoursOn() ? ' avec ces filtres' : ''}.</div>`;
 
   // Autres films : grille d'affiches compacte ; toucher une affiche déplie où et quand il passe.
   // Ordre : ressorties d'abord (par année, comme le calendrier du Rétro Projecteur), puis nouveautés.
@@ -752,6 +808,36 @@ function animateIn() {
 
 function render() { renderDays(); renderList(); animateIn(); }
 
+// Plage horaire : libellés, réglette et raccourcis d'après state.from / state.to
+function syncHours() {
+  const { from, to } = state, on = hoursOn();
+  const range = !on ? '' : to === H_MAX ? `Dès ${fmtTime(from)}` : from === H_MIN ? `Jusqu'à ${fmtTime(to)}` : `${fmtTime(from)} – ${fmtTime(to)}`;
+  const short = range.replace(/h00/g, 'h');
+  $('#hours-toggle').textContent = short || 'Horaires';
+  $('#hours-toggle').setAttribute('aria-pressed', on);
+  $('#hr-label').textContent = on ? `Début : ${short}` : 'Toutes les heures';
+  $('#hr-reset').hidden = !on;
+  $('#hr-from').value = from; $('#hr-to').value = to;
+  $('#hr-from').setAttribute('aria-valuetext', fmtTime(from)); $('#hr-to').setAttribute('aria-valuetext', fmtTime(to));
+  const pct = (h) => `${(h - H_MIN) / (H_MAX - H_MIN) * 100}%`;
+  $('#hr-slider').style.setProperty('--a', pct(from)); $('#hr-slider').style.setProperty('--b', pct(to));
+  document.querySelectorAll('[data-hours]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hours === `${from}-${to}`));
+}
+function setHours(from, to) {
+  state.from = from; state.to = to;
+  try { sessionStorage.setItem('hours', `${from}-${to}`); } catch {}
+  syncHours(); render();
+}
+// Pendant le glissement seuls les libellés suivent ; la liste se met à jour quand on lâche la poignée
+$('#hr-slider').addEventListener('input', (e) => {
+  const v = Number(e.target.value);
+  if (e.target.id === 'hr-from') state.from = Math.min(v, state.to - H_GAP); else state.to = Math.max(v, state.from + H_GAP);
+  syncHours();
+});
+$('#hr-slider').addEventListener('change', () => setHours(state.from, state.to));
+// Glisser une poignée ne doit pas déclencher le "tirer pour actualiser" de la page
+$('#hr-slider').addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+
 // Changement de jour : la liste s'efface puis la nouvelle arrive en cascade
 function switchDay(iso) {
   if (iso === state.day) return;
@@ -909,6 +995,18 @@ document.addEventListener('click', (e) => {
   if (day) { switchDay(day.dataset.day); return; }
   const bank = e.target.closest('[data-bank]');
   if (bank) { state.bank = bank.dataset.bank; document.querySelectorAll('[data-bank]').forEach((b) => b.setAttribute('aria-pressed', b === bank)); render(); return; }
+  if (e.target.closest('#hours-toggle')) {
+    const open = $('#hours').hidden;
+    $('#hours').hidden = !open; $('#hours-toggle').setAttribute('aria-expanded', open);
+    return;
+  }
+  const hp = e.target.closest('[data-hours]');
+  if (hp) {
+    // Retoucher le raccourci actif l'enlève
+    const [a, b] = hp.getAttribute('aria-pressed') === 'true' ? [H_MIN, H_MAX] : hp.dataset.hours.split('-').map(Number);
+    setHours(a, b); return;
+  }
+  if (e.target.closest('#hr-reset')) { setHours(H_MIN, H_MAX); return; }
   if (e.target.closest('#classics')) { state.classics = !state.classics; $('#classics').setAttribute('aria-pressed', state.classics); render(); return; }
   if (e.target.closest('#others-toggle')) {
     state.showOthers = !state.showOthers;
@@ -933,6 +1031,7 @@ $('#sub').textContent = `${nWeek} film${nWeek > 1 ? 's' : ''} de ta watchlist à
 $('#foot').innerHTML = `Mis à jour le ${esc(fr(gen, { weekday: 'long', day: 'numeric', month: 'long' }))} à ${pad(gen.getHours())}h${pad(gen.getMinutes())} · ${DATA.watchlistCount} films dans la watchlist de ${esc(DATA.user)} · <button class="foot-who" id="foot-who">Changer de compte</button>`;
 $('#others-toggle').setAttribute('aria-pressed', state.showOthers);
 let saved = null; try { saved = sessionStorage.getItem('day'); } catch {}
+syncHours();
 state.day = DAYS.includes(saved) ? saved : DAYS.includes(todayIso) ? todayIso : DAYS[0];
 render();
 
