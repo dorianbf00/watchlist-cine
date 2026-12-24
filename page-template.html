@@ -98,28 +98,24 @@ html.ptr-wait .ptr-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .chip { flex: none; border: 1px solid var(--line); background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--gray); }
 .chip[aria-pressed="true"] { background: var(--lime-grad); color: #030303; border-color: var(--lime-1); }
 
-/* Plage horaire : panneau sous les filtres, réglette à deux poignées + raccourcis */
-.hours { padding: 2px 0 12px; }
+/* Plage horaire : une ligne sous les filtres, réglette à deux poignées + raccourcis (la plage choisie s'affiche dans le bouton) */
+.hours { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; }
 .hours[hidden] { display: none; }
-.hr-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 24px; }
-.hr-label { font-size: 13px; font-weight: 600; text-transform: uppercase; }
-.hr-reset { background: none; border: 0; padding: 4px 0; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--gray); text-decoration: underline; text-underline-offset: 2px; }
-.hr-reset[hidden] { display: none; }
-.hr-slider { position: relative; height: 40px; touch-action: pan-y; --a: 0%; --b: 100%; }
-/* Le rail s'arrête au centre des poignées (28 px) pour que la partie colorée tombe juste */
-.hr-rail { position: absolute; left: 14px; right: 14px; top: 18px; height: 4px; background: var(--hair); }
-.hr-rail i { position: absolute; top: 0; bottom: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--blue); }
-.hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; }
+.hr-slider { flex: 1; min-width: 0; position: relative; height: 30px; margin-left: -7px; touch-action: pan-y; --a: 0%; --b: 100%; }
+/* Poignée : 16 px à l'œil, 30 px sous le doigt. Le rail s'arrête au centre des poignées. */
+.hr-rail { position: absolute; left: 15px; right: 15px; top: 14px; height: 2px; background: var(--hair); }
+.hr-rail i { position: absolute; top: 0; bottom: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--elec-text); }
+.hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; --thumb: radial-gradient(circle, #fff 5.5px, var(--elec-text) 6px 7.5px, transparent 8px); }
 .hr-slider input::-webkit-slider-runnable-track { background: none; }
 .hr-slider input::-moz-range-track { background: none; }
-.hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; box-shadow: 0 2px 6px #0003; cursor: grab; }
-.hr-slider input::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--blue); background: #fff; box-shadow: 0 2px 6px #0003; cursor: grab; }
-.hr-slider input:focus-visible { outline: none; }
-.hr-slider input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--blue-pale), 0 0 0 2px var(--elec-text); }
-.hr-slider input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--blue-pale), 0 0 0 2px var(--elec-text); }
-.hr-presets { display: flex; gap: 8px; margin-top: 4px; }
-.hr-presets .chip { flex: 1; padding: 6px 4px; }
-@media (min-width: 860px) { .hours { max-width: 460px; } }
+.hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--thumb); cursor: grab; }
+.hr-slider input::-moz-range-thumb { pointer-events: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--thumb); cursor: grab; }
+.hr-slider input:focus-visible { outline: none; --thumb: radial-gradient(circle, var(--elec-text) 7.5px, transparent 8px); }
+.hr-presets { display: flex; gap: 4px; flex: none; }
+.hr-presets .chip { padding: 4px 7px; font-size: 11px; }
+.hr-reset { flex: none; background: none; border: 0; padding: 0; width: 24px; height: 30px; font-size: 12px; color: var(--gray); }
+.hr-reset.off { visibility: hidden; }
+@media (min-width: 860px) { .hours { max-width: 420px; } }
 
 /* En-têtes de colonnes comme le calendrier du site */
 .cols { display: none; }
@@ -474,16 +470,16 @@ html.sheet-open .fsheet { transform: translateY(var(--drag, 0px)); visibility: v
       <button class="chip" id="classics" aria-pressed="false">Ressorties seulement</button>
     </div>
     <div class="hours" id="hours" role="group" aria-label="Plage horaire" hidden>
-      <div class="hr-top"><span class="hr-label" id="hr-label"></span><button class="hr-reset" id="hr-reset" hidden>Effacer</button></div>
       <div class="hr-slider" id="hr-slider"><span class="hr-rail"><i></i></span>
         <input type="range" id="hr-from" min="8" max="24" step="0.5" value="8" aria-label="Début au plus tôt">
         <input type="range" id="hr-to" min="8" max="24" step="0.5" value="24" aria-label="Début au plus tard">
       </div>
       <div class="hr-presets">
         <button class="chip" data-hours="8-12" aria-pressed="false">Matin</button>
-        <button class="chip" data-hours="12-18" aria-pressed="false">Après-midi</button>
+        <button class="chip" data-hours="12-18" aria-pressed="false" aria-label="Après-midi">Aprem</button>
         <button class="chip" data-hours="18-24" aria-pressed="false">Soir</button>
       </div>
+      <button class="hr-reset off" id="hr-reset" aria-label="Effacer la plage horaire">✕</button>
     </div>
   </div>
 </div>
@@ -815,8 +811,8 @@ function syncHours() {
   const short = range.replace(/h00/g, 'h');
   $('#hours-toggle').textContent = short || 'Horaires';
   $('#hours-toggle').setAttribute('aria-pressed', on);
-  $('#hr-label').textContent = on ? `Début : ${short}` : 'Toutes les heures';
-  $('#hr-reset').hidden = !on;
+  $('#hr-reset').classList.toggle('off', !on);
+  $('#hr-from').style.zIndex = from > (H_MIN + H_MAX) / 2 ? 1 : '';   // poignées collées à droite : celle du début reste attrapable
   $('#hr-from').value = from; $('#hr-to').value = to;
   $('#hr-from').setAttribute('aria-valuetext', fmtTime(from)); $('#hr-to').setAttribute('aria-valuetext', fmtTime(to));
   const pct = (h) => `${(h - H_MIN) / (H_MAX - H_MIN) * 100}%`;
