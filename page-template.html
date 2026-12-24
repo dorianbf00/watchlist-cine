@@ -98,27 +98,32 @@ html.ptr-wait .ptr-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .chip { flex: none; border: 1px solid var(--line); background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--gray); }
 .chip[aria-pressed="true"] { background: var(--lime-grad); color: #030303; border-color: var(--lime-1); }
 
-/* Plage horaire : frise de la journée sous les filtres. Une barre par demi-heure = nombre de séances ;
-   la plage choisie est surlignée en jaune-vert entre deux poignées, et rappelée dans le bouton. */
+/* Plage horaire : frise de la journée sous les filtres. Un trait fin par quart d'heure = nombre de séances
+   (un simple point quand il n'y en a pas : pas besoin de ligne de base). La plage choisie se teinte de jaune-vert
+   entre deux poignées filaires, et se lit dans le bouton. */
 .hours { padding: 4px 0 8px; }
 .hours[hidden] { display: none; }
-.hr-slider { position: relative; height: 34px; margin: 0 -15px; touch-action: pan-y; --a: 0%; --b: 100%; }
+/* Teinte plus légère en sombre : les traits blancs doivent rester lisibles dessus */
+:root { --hr-tint: var(--lime); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hr-tint: #E6FF0059; } }
+:root[data-theme="dark"] { --hr-tint: #E6FF0059; }
+.hr-slider { position: relative; height: 34px; margin: 0 -15px; touch-action: pan-y; --a: 0%; --b: 100%; --off: color-mix(in srgb, var(--gray) 45%, var(--bg)); }
 /* La frise s'arrête au centre des poignées (30 px sous le doigt), donc pile sur les bords de la page */
-.hr-band { position: absolute; inset: 0 15px; border-bottom: 1px solid var(--line); }
-.hr-band::before { content: ""; position: absolute; inset: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--lime-grad); opacity: 0; transition: opacity .2s; }
+.hr-band { position: absolute; inset: 0 15px; }
+.hr-band::before { content: ""; position: absolute; inset: 0; left: var(--a); right: calc(100% - var(--b)); background: linear-gradient(0deg, var(--hr-tint), #E6FF0000); opacity: 0; transition: opacity .2s; }
 .hr-slider.on .hr-band::before { opacity: 1; }
-.hr-bars { position: absolute; inset: 5px 0 0; display: flex; align-items: flex-end; }
-.hr-bars i { flex: 1; margin: 0 1px; height: var(--h, 0%); background: var(--gray); transition: height .35s cubic-bezier(.2, .8, .2, 1), background-color .15s; }
-.hr-slider.on .hr-bars i { background: var(--hair); }
-.hr-slider.on .hr-bars i.in { background: #030303; }
+.hr-bars { position: absolute; inset: 8px 0 0; display: flex; align-items: flex-end; }
+.hr-bars i { flex: 1; height: max(1.5px, var(--h, 0%)); background: linear-gradient(var(--c, var(--gray)), var(--c, var(--gray))) center / 1.5px 100% no-repeat; transition: height .35s cubic-bezier(.2, .8, .2, 1); }
+.hr-slider.on .hr-bars i { --c: var(--off); }
+.hr-slider.on .hr-bars i.in { --c: var(--ink); }
 .hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none;
-  --grip: var(--ink); --thumb: linear-gradient(var(--grip), var(--grip)) center / 2px 100% no-repeat, linear-gradient(var(--grip), var(--grip)) center / 8px 16px no-repeat; }
+  --grip: var(--ink); --thumb: radial-gradient(circle at 50% 3.5px, var(--grip) 3px, transparent 3.5px), linear-gradient(var(--grip), var(--grip)) center / 1px 100% no-repeat; }
 .hr-slider input::-webkit-slider-runnable-track { height: 100%; background: none; }
 .hr-slider input::-moz-range-track { height: 100%; background: none; }
 .hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 30px; height: 34px; border: 0; border-radius: 0; background: var(--thumb); cursor: ew-resize; }
 .hr-slider input::-moz-range-thumb { pointer-events: auto; width: 30px; height: 34px; border: 0; border-radius: 0; background: var(--thumb); cursor: ew-resize; }
 .hr-slider input:focus-visible { outline: none; --grip: var(--elec-text); }
-.hr-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; font-weight: 500; line-height: 1.2; color: var(--gray); font-variant-numeric: tabular-nums; }
+.hr-scale { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10px; font-weight: 500; line-height: 1.2; color: var(--gray); font-variant-numeric: tabular-nums; }
 .hr-scale span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .hr-scale span:first-child { justify-content: flex-start; }
 .hr-scale span:last-child { justify-content: flex-end; }
@@ -810,9 +815,9 @@ function animateIn() {
 
 function render() { renderDays(); renderList(); animateIn(); }
 
-// Frise : séances à venir du jour par demi-heure, avec les autres filtres mais sans la plage elle-même
+// Frise : séances à venir du jour par quart d'heure, avec les autres filtres mais sans la plage elle-même
 function renderBars() {
-  const bins = Array((H_MAX - H_MIN) * 2).fill(0);
+  const bins = Array((H_MAX - H_MIN) * 4).fill(0);
   for (const f of state.showOthers ? [...films, ...others] : films) {
     if (state.classics && !(f.year && f.year <= thisYear - 2)) continue;
     for (const s of f.seances) {
@@ -820,17 +825,17 @@ function renderBars() {
       for (const t of s.times) {
         if (isPast(s.date, t)) continue;
         const h = t < 5 ? t + 24 : t;
-        bins[Math.max(0, Math.min(bins.length - 1, Math.floor((h - H_MIN) * 2)))]++;
+        bins[Math.max(0, Math.min(bins.length - 1, Math.floor((h - H_MIN) * 4)))]++;
       }
     }
   }
   const box = $('#hr-bars'), top = Math.max(...bins, 1);
   if (!box.firstChild) box.innerHTML = '<i></i>'.repeat(bins.length);
-  bins.forEach((n, i) => box.children[i].style.setProperty('--h', n ? `${Math.max(12, n / top * 100)}%` : '0%'));
+  bins.forEach((n, i) => box.children[i].style.setProperty('--h', n ? `${Math.max(14, n / top * 100)}%` : '0%'));
   paintBars();
 }
 function paintBars() {
-  [...$('#hr-bars').children].forEach((b, i) => { const h = H_MIN + i / 2; b.classList.toggle('in', h >= state.from && h < state.to); });
+  [...$('#hr-bars').children].forEach((b, i) => { const h = H_MIN + i / 4; b.classList.toggle('in', h >= state.from && h < state.to); });
 }
 
 // Plage horaire : bouton et frise d'après state.from / state.to
