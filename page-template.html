@@ -98,24 +98,33 @@ html.ptr-wait .ptr-pill { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .chip { flex: none; border: 1px solid var(--line); background: transparent; padding: 6px 12px; font-size: 13px; font-weight: 500; text-transform: uppercase; color: var(--gray); }
 .chip[aria-pressed="true"] { background: var(--lime-grad); color: #030303; border-color: var(--lime-1); }
 
-/* Plage horaire : une ligne sous les filtres, réglette à deux poignées + raccourcis (la plage choisie s'affiche dans le bouton) */
-.hours { display: flex; align-items: center; gap: 4px; padding: 0 0 8px; }
+/* Plage horaire : frise de la journée sous les filtres. Une barre par demi-heure = nombre de séances ;
+   la plage choisie est surlignée en jaune-vert entre deux poignées, et rappelée dans le bouton. */
+.hours { padding: 4px 0 8px; }
 .hours[hidden] { display: none; }
-.hr-slider { flex: 1; min-width: 0; position: relative; height: 30px; margin-left: -7px; touch-action: pan-y; --a: 0%; --b: 100%; }
-/* Poignée : 16 px à l'œil, 30 px sous le doigt. Le rail s'arrête au centre des poignées. */
-.hr-rail { position: absolute; left: 15px; right: 15px; top: 14px; height: 2px; background: var(--hair); }
-.hr-rail i { position: absolute; top: 0; bottom: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--elec-text); }
-.hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none; --thumb: radial-gradient(circle, #fff 5.5px, var(--elec-text) 6px 7.5px, transparent 8px); }
-.hr-slider input::-webkit-slider-runnable-track { background: none; }
-.hr-slider input::-moz-range-track { background: none; }
-.hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--thumb); cursor: grab; }
-.hr-slider input::-moz-range-thumb { pointer-events: auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--thumb); cursor: grab; }
-.hr-slider input:focus-visible { outline: none; --thumb: radial-gradient(circle, var(--elec-text) 7.5px, transparent 8px); }
-.hr-presets { display: flex; gap: 4px; flex: none; }
-.hr-presets .chip { padding: 4px 7px; font-size: 11px; }
-.hr-reset { flex: none; background: none; border: 0; padding: 0; width: 24px; height: 30px; font-size: 12px; color: var(--gray); }
-.hr-reset.off { visibility: hidden; }
-@media (min-width: 860px) { .hours { max-width: 420px; } }
+.hr-slider { position: relative; height: 34px; margin: 0 -15px; touch-action: pan-y; --a: 0%; --b: 100%; }
+/* La frise s'arrête au centre des poignées (30 px sous le doigt), donc pile sur les bords de la page */
+.hr-band { position: absolute; inset: 0 15px; border-bottom: 1px solid var(--line); }
+.hr-band::before { content: ""; position: absolute; inset: 0; left: var(--a); right: calc(100% - var(--b)); background: var(--lime-grad); opacity: 0; transition: opacity .2s; }
+.hr-slider.on .hr-band::before { opacity: 1; }
+.hr-bars { position: absolute; inset: 5px 0 0; display: flex; align-items: flex-end; }
+.hr-bars i { flex: 1; margin: 0 1px; height: var(--h, 0%); background: var(--gray); transition: height .35s cubic-bezier(.2, .8, .2, 1), background-color .15s; }
+.hr-slider.on .hr-bars i { background: var(--hair); }
+.hr-slider.on .hr-bars i.in { background: #030303; }
+.hr-slider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; pointer-events: none;
+  --grip: var(--ink); --thumb: linear-gradient(var(--grip), var(--grip)) center / 2px 100% no-repeat, linear-gradient(var(--grip), var(--grip)) center / 8px 16px no-repeat; }
+.hr-slider input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.hr-slider input::-moz-range-track { height: 100%; background: none; }
+.hr-slider input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 30px; height: 34px; border: 0; border-radius: 0; background: var(--thumb); cursor: ew-resize; }
+.hr-slider input::-moz-range-thumb { pointer-events: auto; width: 30px; height: 34px; border: 0; border-radius: 0; background: var(--thumb); cursor: ew-resize; }
+.hr-slider input:focus-visible { outline: none; --grip: var(--elec-text); }
+.hr-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; font-weight: 500; line-height: 1.2; color: var(--gray); font-variant-numeric: tabular-nums; }
+.hr-scale span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.hr-scale span:first-child { justify-content: flex-start; }
+.hr-scale span:last-child { justify-content: flex-end; }
+/* ✕ accolée au bouton : enlève la plage même quand la frise est repliée */
+.hr-reset { margin-left: -9px; padding-left: 10px; padding-right: 10px; }
+.hr-reset[hidden] { display: none; }
 
 /* En-têtes de colonnes comme le calendrier du site */
 .cols { display: none; }
@@ -463,6 +472,7 @@ html.sheet-open .fsheet { transform: translateY(var(--drag, 0px)); visibility: v
     <div class="filters" id="filters" aria-label="Filtres">
       <button class="chip chip-toggle" id="others-toggle" aria-pressed="true"><span class="sw" aria-hidden="true"></span>Hors watchlist</button>
       <button class="chip" id="hours-toggle" aria-pressed="false" aria-expanded="false" aria-controls="hours">Horaires</button>
+      <button class="chip hr-reset" id="hr-reset" aria-pressed="true" aria-label="Effacer la plage horaire" hidden>✕</button>
       <span class="sep"></span>
       <button class="chip" data-bank="all" aria-pressed="true">Partout</button>
       <button class="chip" data-bank="rg" aria-pressed="false">Rive gauche</button>
@@ -470,16 +480,11 @@ html.sheet-open .fsheet { transform: translateY(var(--drag, 0px)); visibility: v
       <button class="chip" id="classics" aria-pressed="false">Ressorties seulement</button>
     </div>
     <div class="hours" id="hours" role="group" aria-label="Plage horaire" hidden>
-      <div class="hr-slider" id="hr-slider"><span class="hr-rail"><i></i></span>
+      <div class="hr-slider" id="hr-slider"><div class="hr-band"><div class="hr-bars" id="hr-bars" aria-hidden="true"></div></div>
         <input type="range" id="hr-from" min="8" max="24" step="0.5" value="8" aria-label="Début au plus tôt">
         <input type="range" id="hr-to" min="8" max="24" step="0.5" value="24" aria-label="Début au plus tard">
       </div>
-      <div class="hr-presets">
-        <button class="chip" data-hours="8-12" aria-pressed="false">Matin</button>
-        <button class="chip" data-hours="12-18" aria-pressed="false" aria-label="Après-midi">Aprem</button>
-        <button class="chip" data-hours="18-24" aria-pressed="false">Soir</button>
-      </div>
-      <button class="hr-reset off" id="hr-reset" aria-label="Effacer la plage horaire">✕</button>
+      <div class="hr-scale" aria-hidden="true"><span>8h</span><span>12h</span><span>16h</span><span>20h</span><span>Minuit</span></div>
     </div>
   </div>
 </div>
@@ -573,7 +578,7 @@ if (ME) {
 
 const state = { day: null, bank: 'all', classics: false, showOthers: true };
 try { state.showOthers = localStorage.getItem('showOthers') !== '0'; } catch {}
-// Plage horaire (heure de début des séances). Aux deux bouts de la réglette, pas de limite :
+// Plage horaire (heure de début des séances). Aux deux bouts de la frise, pas de limite :
 // 8h = "dès l'ouverture", minuit = "jusqu'à la dernière". Gardée le temps de la session, comme le jour choisi.
 const H_MIN = 8, H_MAX = 24, H_GAP = 1;
 state.from = H_MIN; state.to = H_MAX;
@@ -635,6 +640,7 @@ function renderDays() {
 let othersShown = [];
 
 function renderList() {
+  renderBars();
   const list = filmsFor(state.day);
   $('#list').innerHTML = list.length ? list.map(card).join('')
     : `<div class="empty"><b>Relâche</b>Aucun film de ta watchlist ce jour-là${state.bank !== 'all' || state.classics || hoursOn() ? ' avec ces filtres' : ''}.</div>`;
@@ -804,20 +810,44 @@ function animateIn() {
 
 function render() { renderDays(); renderList(); animateIn(); }
 
-// Plage horaire : libellés, réglette et raccourcis d'après state.from / state.to
+// Frise : séances à venir du jour par demi-heure, avec les autres filtres mais sans la plage elle-même
+function renderBars() {
+  const bins = Array((H_MAX - H_MIN) * 2).fill(0);
+  for (const f of state.showOthers ? [...films, ...others] : films) {
+    if (state.classics && !(f.year && f.year <= thisYear - 2)) continue;
+    for (const s of f.seances) {
+      if (s.date !== state.day || (state.bank !== 'all' && s.bank !== state.bank)) continue;
+      for (const t of s.times) {
+        if (isPast(s.date, t)) continue;
+        const h = t < 5 ? t + 24 : t;
+        bins[Math.max(0, Math.min(bins.length - 1, Math.floor((h - H_MIN) * 2)))]++;
+      }
+    }
+  }
+  const box = $('#hr-bars'), top = Math.max(...bins, 1);
+  if (!box.firstChild) box.innerHTML = '<i></i>'.repeat(bins.length);
+  bins.forEach((n, i) => box.children[i].style.setProperty('--h', n ? `${Math.max(12, n / top * 100)}%` : '0%'));
+  paintBars();
+}
+function paintBars() {
+  [...$('#hr-bars').children].forEach((b, i) => { const h = H_MIN + i / 2; b.classList.toggle('in', h >= state.from && h < state.to); });
+}
+
+// Plage horaire : bouton et frise d'après state.from / state.to
 function syncHours() {
   const { from, to } = state, on = hoursOn();
   const range = !on ? '' : to === H_MAX ? `Dès ${fmtTime(from)}` : from === H_MIN ? `Jusqu'à ${fmtTime(to)}` : `${fmtTime(from)} – ${fmtTime(to)}`;
   const short = range.replace(/h00/g, 'h');
   $('#hours-toggle').textContent = short || 'Horaires';
   $('#hours-toggle').setAttribute('aria-pressed', on);
-  $('#hr-reset').classList.toggle('off', !on);
+  $('#hr-reset').hidden = !on;
+  $('#hr-slider').classList.toggle('on', on);
   $('#hr-from').style.zIndex = from > (H_MIN + H_MAX) / 2 ? 1 : '';   // poignées collées à droite : celle du début reste attrapable
   $('#hr-from').value = from; $('#hr-to').value = to;
   $('#hr-from').setAttribute('aria-valuetext', fmtTime(from)); $('#hr-to').setAttribute('aria-valuetext', fmtTime(to));
   const pct = (h) => `${(h - H_MIN) / (H_MAX - H_MIN) * 100}%`;
   $('#hr-slider').style.setProperty('--a', pct(from)); $('#hr-slider').style.setProperty('--b', pct(to));
-  document.querySelectorAll('[data-hours]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hours === `${from}-${to}`));
+  paintBars();
 }
 function setHours(from, to) {
   state.from = from; state.to = to;
@@ -995,12 +1025,6 @@ document.addEventListener('click', (e) => {
     const open = $('#hours').hidden;
     $('#hours').hidden = !open; $('#hours-toggle').setAttribute('aria-expanded', open);
     return;
-  }
-  const hp = e.target.closest('[data-hours]');
-  if (hp) {
-    // Retoucher le raccourci actif l'enlève
-    const [a, b] = hp.getAttribute('aria-pressed') === 'true' ? [H_MIN, H_MAX] : hp.dataset.hours.split('-').map(Number);
-    setHours(a, b); return;
   }
   if (e.target.closest('#hr-reset')) { setHours(H_MIN, H_MAX); return; }
   if (e.target.closest('#classics')) { state.classics = !state.classics; $('#classics').setAttribute('aria-pressed', state.classics); render(); return; }
